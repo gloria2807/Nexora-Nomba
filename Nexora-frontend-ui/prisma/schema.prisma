@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  name             String
+  apiKey           String   @unique @default(uuid())
+  merchantBalance  Float    @default(0)
+  createdAt        DateTime @default(now())
+
+  customers       Customer[]
+  virtualAccounts VirtualAccount[]
+  serviceTransactions ServiceTransaction[]
+  ledgerEntries   LedgerEntry[]
+  webhookSubscriptions WebhookSubscription[]
+}
+
+model Customer {
+  id              String           @id @default(uuid())
+  userId          String
+  bvn             String?
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  kycTier         Int              @default(1)
+  creditBalance   Float            @default(0)
+  riskScore       Float            @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  user            User             @relation(fields: [userId], references: [id])
+  virtualAccounts VirtualAccount[]
+  invoices        Invoice[]
+
+  @@unique([userId, email])
+}
+
+model VirtualAccount {
+  id            String   @id @default(uuid())
+  userId        String
+  customerId    String?
+  accountNumber String   @unique
+  accountName   String
+  bankName      String
+  reference     String   @unique
+  currency      String   @default("NGN")
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  user          User          @relation(fields: [userId], references: [id])
+  customer      Customer?     @relation(fields: [customerId], references: [id])
+  transactions  Transaction[]
+  ledgerEntries LedgerEntry[]
+}
+
+model WebhookLog {
+  id              String   @id @default(uuid())
+  eventId         String   @unique
+  eventType       String
+  payload         String
+  processed       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}
+
+model Transaction {
+  id               String   @id @default(uuid())
+  virtualAccountId String
+  amount           Float
+  reference        String   @unique
+  status           String   @default("SUCCESS")
+  reconciliationId String?
+  type             String   @default("CREDIT")
+  senderName       String?
+  senderAccount    String?
+  narration        String?
+  createdAt        DateTime @default(now())
+
+  virtualAccount   VirtualAccount @relation(fields: [virtualAccountId], references: [id])
+  reconciliation   Reconciliation? @relation(fields: [reconciliationId], references: [id])
+}
+
+model Invoice {
+  id          String   @id @default(uuid())
+  customerId  String
+  amount      Float
+  amountPaid  Float    @default(0)
+  status      String   @default("PENDING") // PENDING, PAID, PARTIAL, OVERPAID
+  dueDate     DateTime
+  reference   String   @unique
+  createdAt   DateTime @default(now())
+
+  customer        Customer         @relation(fields: [customerId], references: [id])
+  reconciliations Reconciliation[]
+}
+
+model Reconciliation {
+  id               String   @id @default(uuid())
+  invoiceId        String?
+  amountApplied    Float
+  status           String   @default("MATCHED")
+  confidenceScore  Float    @default(100)
+  createdAt        DateTime @default(now())
+
+  invoice          Invoice?      @relation(fields: [invoiceId], references: [id])
+  transactions     Transaction[]
+}
+
+model LedgerEntry {
+  id               String   @id @default(uuid())
+  virtualAccountId String?
+  userId           String?
+  amount           Float
+  type             String // CREDIT, DEBIT
+  balanceAfter     Float
+  description      String
+  createdAt        DateTime @default(now())
+
+  virtualAccount   VirtualAccount? @relation(fields: [virtualAccountId], references: [id])
+  user             User?           @relation(fields: [userId], references: [id])
+}
+
+model Exception {
+  id          String   @id @default(uuid())
+  type        String // MISDIRECTED, DUPLICATE, UNDERPAYMENT, OVERPAYMENT, CLOSED_ACCOUNT
+  reference   String?
+  details     String
+  resolved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model ServiceTransaction {
+  id             String   @id @default(uuid())
+  userId         String
+  type           String // TRANSFER, AIRTIME, DATA, CABLE, ELECTRICITY, REFUND
+  amount         Float
+  destination    String
+  status         String   @default("PENDING")
+  approvalStatus String   @default("APPROVED") // PENDING_APPROVAL, APPROVED, REJECTED
+  reference      String   @unique
+  providerRef    String?
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  entityId  String
+  entityType String
+  details   String
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
+model Settlement {
+  id        String   @id @default(uuid())
+  userId    String
+  amount    Float
+  status    String   @default("COMPLETED")
+  reference String   @unique
+  createdAt DateTime @default(now())
+}
+
+model WebhookSubscription {
+  id        String   @id @default(uuid())
+  url       String
+  secret    String
+  events    String   @default("[]")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "Fintech Public API",
+    "description": "Postman collection for the Fintech Public REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Virtual Accounts",
+      "item": [
+        {
+          "name": "List Virtual Accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/public/v1/virtual-accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "v1", "virtual-accounts"]
+            }
+          }
+        },
+        {
+          "name": "Provision Virtual Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "x-idempotency-key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountName\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"phone\": \"08000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/public/v1/virtual-accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "v1", "virtual-accounts"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Create Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              },
+              {
+                "key": "x-idempotency-key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"destinationAccount\": \"0123456789\",\n  \"bankCode\": \"058\",\n  \"narration\": \"Test Transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/public/v1/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "v1", "transfers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "List Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/public/v1/webhooks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "v1", "webhooks"]
+            }
+          }
+        },
+        {
+          "name": "Subscribe Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://your-server.com/webhook\",\n  \"events\": [\"transaction.success\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/public/v1/webhooks",
+              "host": ["{{base_url}}"],
+              "path": ["api", "public", "v1", "webhooks"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "api_key",
+      "value": "your_api_key_here"
+    }
+  ]
+}
